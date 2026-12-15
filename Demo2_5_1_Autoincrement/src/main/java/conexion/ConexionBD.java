@@ -26,7 +26,7 @@ public class ConexionBD {
             throw new DAOException("No se puede leer el fichero properties. " + ficheroPropiedades, e);
         }
         this.url = propiedadesConexion.getProperty("url");
-        this.usuario = propiedadesConexion.getProperty("usuario");
+        this.usuario = propiedadesConexion.getProperty("user");
         this.password = propiedadesConexion.getProperty("password");
 
         if (url == null || usuario == null || password == null) {

@@ -1,26 +1,41 @@
 package app;
 
 import conexion.ConexionBD;
+import dao.AlumnoDAO;
 import dao.DAOException;
+import dao.implementaciones.AlumnoDAOImpl;
+import dao.implementaciones.EsquemaAcademiaMySQL;
+import modelo.Alumno;
 
 import java.nio.file.Path;
 import java.sql.SQLException;
 
 public class Principal {
     public static void main(String[] args) {
-//        try {
-//
-//
-//        } catch (DAOException e) {
-//            System.err.println("(Generado en Main). Error al acceder a la base de datos: " + e.getMessage());
-//            Throwable causa = e.getCause();
-//            if (causa instanceof SQLException) {
-//                SQLException sql = (SQLException) causa;
-//                System.err.println("  Motivo ...... " + sql.getMessage());
-//                System.err.println("  SQLState .... " + sql.getSQLState());
-//                System.err.println("  Código ...... " + sql.getErrorCode());
-//            }
-//        }
+        try {
+            ConexionBD conexion = new ConexionBD(Path.of("db.properties"));
+            EsquemaAcademiaMySQL esquema = new EsquemaAcademiaMySQL(conexion);
+            AlumnoDAO alumnoDAO = new AlumnoDAOImpl(conexion);
+            // Creamos las tablas
+            esquema.crearTablas();
+            System.out.println("Tablas creadas");
+
+            // 1. Insertar dos alumnos: el id lo genera MySQL
+            Alumno pepe = alumnoDAO.insertar(new Alumno("Pepe Soto", "pepe@email.com", "DAW"));
+            Alumno elena = alumnoDAO.insertar(new Alumno("Elena Vidal", "elena@email.com", "ASIR"));
+            System.out.println("Insertado: " + pepe);
+            System.out.println("Insertado: " + elena);
+
+        } catch (DAOException e) {
+            System.err.println("(Generado en Main). Error al acceder a la base de datos: " + e.getMessage());
+            Throwable causa = e.getCause();
+            if (causa instanceof SQLException) {
+                SQLException sql = (SQLException) causa;
+                System.err.println("  Motivo ...... " + sql.getMessage());
+                System.err.println("  SQLState .... " + sql.getSQLState());
+                System.err.println("  Código ...... " + sql.getErrorCode());
+            }
+        }
     } // Fin del main
 
 

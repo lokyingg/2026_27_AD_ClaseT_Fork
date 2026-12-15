@@ -1,6 +1,11 @@
 package dao.implementaciones;
 
 import conexion.ConexionBD;
+import dao.DAOException;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 
 public class EsquemaAcademiaMySQL {
     // Definimos las sentencias SQL para crear las 3 tablas
@@ -43,6 +48,16 @@ public class EsquemaAcademiaMySQL {
 
 
     // Creamos metodo crearTablas()
+    public void crearTablas() throws DAOException {
+        try (Connection conn = conexionBD.obtenerConexion();
+                Statement st = conn.createStatement()) {
+            st.executeUpdate(SQL_CREAR_LENGUAJES);
+            st.executeUpdate(SQL_CREAR_ALUMNOS);
+            st.executeUpdate(SQL_CREAR_CLASES);
+        } catch (SQLException e) {
+            throw new DAOException("Error al crear tablas",e);
+        }
+    }
 
 
 }
