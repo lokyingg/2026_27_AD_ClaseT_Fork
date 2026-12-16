@@ -21,10 +21,16 @@ public class Principal {
             System.out.println("Tablas creadas");
 
             // 1. Insertar dos alumnos: el id lo genera MySQL
-            Alumno pepe = alumnoDAO.insertar(new Alumno("Pepe Soto", "pepe@email.com", "DAW"));
-            Alumno elena = alumnoDAO.insertar(new Alumno("Elena Vidal", "elena@email.com", "ASIR"));
+            //Alumno pepe = alumnoDAO.insertar(new Alumno("Pepe Soto", "pepe2@email.com", "DAW4567891011"));
+            Alumno pepe = alumnoDAO.insertar(new Alumno("Pepe Soto", "pepe2@email.com", "DAW"));
+            Alumno elena = alumnoDAO.insertar(new Alumno("Elena Vidal", "elena2@email.com", "ASIR"));
             System.out.println("Insertado: " + pepe);
             System.out.println("Insertado: " + elena);
+
+            // 2. Buscar a Pepe por id y buscar uno con id que no exista (p.ej. 999)
+            System.out.println("Encontrado? " + alumnoDAO.buscar(pepe.getId()));
+            System.out.println("Encontrado? " + alumnoDAO.buscar(999));
+
 
         } catch (DAOException e) {
             System.err.println("(Generado en Main). Error al acceder a la base de datos: " + e.getMessage());
@@ -36,6 +42,7 @@ public class Principal {
                 System.err.println("  Código ...... " + sql.getErrorCode());
             }
         }
+
     } // Fin del main
 
 

@@ -6,6 +6,8 @@ import dao.DAOException;
 import modelo.Alumno;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AlumnoDAOImpl implements AlumnoDAO {
     // Definir strings para insertar y buscar por id
@@ -15,6 +17,14 @@ public class AlumnoDAOImpl implements AlumnoDAO {
     private static final String SQL_BUSCAR = """
                 SELECT * FROM alumnos WHERE id_alumno = ?;
             """;
+    private static final String SQL_LISTAR = """
+                SELECT * FROM  alumnos ORDER BY id_alumno;
+            """;
+    private static final String SQL_BUSCAR_POR_CICLO = """
+                SELECT * FROM alumnos WHERE ciclo = ? ORDER BY nombre ASC;
+            """;
+
+    private static final String SQL_COLUMNAS = "SELECT * FROM alumnos LIMIT 0";
 
     // Atributo ConexionBD
     private ConexionBD conexionBD;
@@ -54,6 +64,84 @@ public class AlumnoDAOImpl implements AlumnoDAO {
 
     @Override
     public Alumno buscar(int id) throws DAOException {
-        return null;
+        try (Connection conn = conexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(SQL_BUSCAR)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Error en buscar Alumno " + id, e);
+        }
+    }
+
+    // Convierte la fila actual del ResultSet en un objeto Alumno
+    private static Alumno mapear(ResultSet rs) throws SQLException {
+        return new Alumno(
+//                rs.getInt("id_alumno"),
+//                rs.getString("nombre"),
+//                rs.getString("email"),
+//                rs.getString("ciclo"));
+                rs.getInt(1),
+                rs.getString(2),
+                rs.getString(3),
+                rs.getString(4));
+    }
+
+//    // OPCIÓN SIN MÉTODO MAPEAR
+//    @Override
+//    public Alumno buscar(int id) throws DAOException {
+//        try (Connection conn = conexionBD.obtenerConexion();
+//             PreparedStatement ps = conn.prepareStatement(SQL_BUSCAR)) {
+//
+//            ps.setInt(1, id);
+//
+//            try (ResultSet rs = ps.executeQuery()) {
+//                if (rs.next()) {
+//                    return new Alumno(
+//                            rs.getInt(1),
+//                            rs.getString(2),
+//                            rs.getString(3),
+//                            rs.getString(4)
+//                    );
+//                }
+//                return null;
+//            }
+//
+//        } catch (SQLException e) {
+//            throw new DAOException("Error en buscar Alumno " + id, e);
+//        }
+//    }
+
+    @Override
+    public List<Alumno> listar() throws DAOException {
+        try (Connection conn = conexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(SQL_LISTAR);
+             ResultSet rs = ps.executeQuery()) {
+            List<Alumno> alumnos = new ArrayList<>();
+            while (rs.next()) {
+                alumnos.add(mapear(rs));
+            }
+            return alumnos;
+        } catch (SQLException e) {
+            throw new DAOException("Error en listar Alumnos", e);
+        }
+    }
+
+    @Override
+    public List<Alumno> buscarPorCiclo(String ciclo) throws DAOException {
+        try (Connection conn = conexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(SQL_BUSCAR_POR_CICLO)) {
+            ps.setString(1, ciclo);
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Alumno> alumnos = new ArrayList<>();
+                while (rs.next()) {
+                    alumnos.add(mapear(rs));
+                }
+                return alumnos;
+            }
+        } catch (SQLException e) {
+            throw new DAOException("Error en buscar Alumnos del ciclo " + ciclo, e);
+        }
     }
 }
